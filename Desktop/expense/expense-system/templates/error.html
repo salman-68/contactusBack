@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block content %}
+<div class="flex flex-col items-center justify-center text-center py-24">
+  <div class="font-display text-6xl mb-4" style="color:var(--gold);">{{ code }}</div>
+  <p class="text-[color:var(--slate)] mb-6">{{ message }}</p>
+  <a href="{{ url_for('auth.index') }}" class="btn btn-primary">Back to dashboard</a>
+</div>
+{% endblock %}

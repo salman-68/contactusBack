@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in · Ledger</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="min-h-screen flex" style="background:var(--ink);">
+
+  <div class="hidden lg:flex flex-1 flex-col justify-between p-14" style="background: radial-gradient(circle at 20% 20%, #1C2E4A, #0D1830 70%);">
+    <div class="flex items-center gap-2">
+      <div class="w-9 h-9 rounded-full bg-[color:var(--gold)] flex items-center justify-center font-display font-bold text-[color:var(--ink)]">L</div>
+      <span class="font-display text-xl text-white">Ledger</span>
+    </div>
+    <div class="max-w-md">
+      <p class="eyebrow text-[#C9D2E3] mb-3">Expense Management, Reimagined</p>
+      <h1 class="font-display text-4xl text-white leading-tight mb-4">Every expense, stamped, tracked, and closed the books on time.</h1>
+      <p class="text-[#9AA5BD] text-sm leading-relaxed">From submission to reimbursement — a single ledger your whole company can trust.</p>
+    </div>
+    <div class="flex gap-8 text-[#8B95AC] text-xs">
+      <div><span class="text-white font-display text-lg block">3</span>Roles, one workflow</div>
+      <div><span class="text-white font-display text-lg block">100%</span>Audit trail</div>
+      <div><span class="text-white font-display text-lg block">24/7</span>Visibility</div>
+    </div>
+  </div>
+
+  <div class="flex-1 flex items-center justify-center p-6" style="background:var(--paper);">
+    <div class="w-full max-w-sm">
+      <div class="lg:hidden flex items-center gap-2 mb-8 justify-center">
+        <div class="w-9 h-9 rounded-full bg-[color:var(--gold)] flex items-center justify-center font-display font-bold text-[color:var(--ink)]">L</div>
+        <span class="font-display text-xl">Ledger</span>
+      </div>
+
+      <h2 class="font-display text-2xl mb-1">Welcome back</h2>
+      <p class="text-sm text-[color:var(--slate)] mb-6">Sign in to your expense workspace.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="space-y-2 mb-5">
+          {% for category, message in messages %}
+            <div class="px-4 py-3 rounded-lg text-sm border
+              {{ 'bg-[color:var(--rust-soft)] text-[color:var(--rust)] border-transparent' if category=='error' }}
+              {{ 'bg-[color:var(--sky-soft)] text-[color:var(--sky)] border-transparent' if category=='info' }}">
+              {{ message }}
+            </div>
+          {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" class="space-y-4">
+        <div>
+          <label>Email address</label>
+          <input type="email" name="email" required placeholder="you@company.com" autofocus>
+        </div>
+        <div>
+          <label>Password</label>
+          <input type="password" name="password" required placeholder="••••••••">
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <label class="flex items-center gap-2 font-normal text-[color:var(--slate)]">
+            <input type="checkbox" name="remember" class="!w-auto">
+            Remember me
+          </label>
+          <a href="{{ url_for('auth.forgot_password') }}" class="text-[color:var(--gold)] font-medium hover:underline">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary w-full">Sign in</button>
+      </form>
+
+      <div class="mt-8 p-4 rounded-lg text-xs card">
+        <p class="eyebrow mb-2">Demo accounts</p>
+        <p class="font-mono">employee@demo.com — password123</p>
+        <p class="font-mono">manager@demo.com — password123</p>
+        <p class="font-mono">finance@demo.com — password123</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

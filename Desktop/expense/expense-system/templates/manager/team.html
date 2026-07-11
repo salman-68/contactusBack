@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Team{% endblock %}
+{% block content %}
+
+<h1 class="font-display text-2xl mb-6">My Team</h1>
+
+<div class="grid md:grid-cols-2 gap-4">
+  {% for row in summary %}
+  <div class="card p-5 flex items-center gap-4">
+    <div class="w-11 h-11 rounded-full bg-[color:var(--gold-soft)] text-[#8A6A20] flex items-center justify-center font-semibold">{{ row.user.initials }}</div>
+    <div class="flex-1">
+      <p class="font-semibold text-sm">{{ row.user.name }}</p>
+      <p class="text-xs text-[color:var(--slate)]">{{ row.user.department }} · {{ row.user.email }}</p>
+    </div>
+    <div class="text-right">
+      <p class="font-mono font-semibold">${{ row.total|money }}</p>
+      <p class="text-xs text-[color:var(--slate)]">{{ row.pending }} pending · {{ row.count }} total</p>
+    </div>
+  </div>
+  {% else %}
+  <p class="text-sm text-[color:var(--slate)]">No direct reports found.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import kpi, seal %}
+{% block title %}Finance Dashboard{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <p class="eyebrow mb-1">Welcome back</p>
+    <h1 class="font-display text-2xl">{{ current_user.name.split(' ')[0] }}'s Payment Desk</h1>
+  </div>
+  <a href="{{ url_for('finance.payment_queue') }}" class="btn btn-gold">Process Payments</a>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+  {{ kpi("Awaiting Payment", stats.awaiting_payment) }}
+  {{ kpi("Paid Expenses", stats.paid) }}
+  {{ kpi("Reimbursed This Month", stats.month_reimbursed, money=true) }}
+  {{ kpi("Total Company Expenses", stats.company_total, money=true) }}
+  {{ kpi("Pending Payments", stats.pending_amount, money=true) }}
+</div>
+
+<div class="grid md:grid-cols-3 gap-4 mb-8">
+  <a href="{{ url_for('finance.payment_queue') }}" class="card p-5 hover:shadow-sm transition">
+    <div class="text-2xl mb-2">💳</div>
+    <p class="font-semibold text-sm">Process Payment</p>
+    <p class="text-xs text-[color:var(--slate)] mt-1">Mark approved expenses as paid.</p>
+  </a>
+  <a href="{{ url_for('finance.reports') }}" class="card p-5 hover:shadow-sm transition">
+    <div class="text-2xl mb-2">📈</div>
+    <p class="font-semibold text-sm">View Reports</p>
+    <p class="text-xs text-[color:var(--slate)] mt-1">Breakdowns by category and department.</p>
+  </a>
+  <a href="{{ url_for('finance.payment_history') }}" class="card p-5 hover:shadow-sm transition">
+    <div class="text-2xl mb-2">📜</div>
+    <p class="font-semibold text-sm">Payment History</p>
+    <p class="text-xs text-[color:var(--slate)] mt-1">Full log of completed reimbursements.</p>
+  </a>
+</div>
+
+<div class="grid md:grid-cols-3 gap-4 mb-8">
+  <div class="card p-5 md:col-span-2">
+    <p class="font-semibold text-sm mb-3">Reimbursements by Month</p>
+    <canvas id="monthChart" height="90"></canvas>
+  </div>
+  <div class="card">
+    <div class="px-5 py-4 border-b font-semibold text-sm" style="border-color:var(--line);">Awaiting Payment</div>
+    {% if queue %}
+    <ul class="divide-y" style="border-color:var(--line);">
+      {% for e in queue %}
+      <li class="px-5 py-3 flex items-center justify-between text-sm">
+        <div>
+          <p class="font-medium">{{ e.employee.name }}</p>
+          <p class="text-xs text-[color:var(--slate)]">{{ e.category }}</p>
+        </div>
+        <span class="font-mono">${{ e.amount|money }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="p-6 text-center text-sm text-[color:var(--slate)]">All caught up.</p>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('monthChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ chart_labels|tojson }},
+    datasets: [{ label: 'Reimbursed', data: {{ chart_values|tojson }}, backgroundColor: '#C89B3C', borderRadius: 4 }]
+  },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Expense' if expense else 'New Expense' }}{% endblock %}
+{% block content %}
+
+<h1 class="font-display text-2xl mb-6">{{ 'Edit Draft Expense' if expense else 'Create New Expense' }}</h1>
+
+<form method="POST" enctype="multipart/form-data" class="card p-6 max-w-2xl space-y-5">
+  <div class="grid md:grid-cols-2 gap-5">
+    <div>
+      <label>Category</label>
+      <select name="category" required>
+        {% for c in categories %}
+          <option value="{{ c }}" {{ 'selected' if expense and expense.category==c }}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Amount</label>
+      <div class="flex gap-2">
+        <input type="number" step="0.01" min="0" name="amount" required value="{{ expense.amount if expense else '' }}" class="flex-1">
+        <select name="currency" class="!w-24">
+          {% for c in ['USD','EUR','GBP','INR'] %}
+            <option value="{{ c }}" {{ 'selected' if expense and expense.currency==c }}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <label>Expense Date</label>
+    <input type="date" name="expense_date" required max="{{ today }}" value="{{ expense.expense_date.isoformat() if expense else today }}">
+  </div>
+
+  <div>
+    <label>Description</label>
+    <textarea name="description" rows="3" placeholder="What was this expense for?">{{ expense.description if expense else '' }}</textarea>
+  </div>
+
+  <div>
+    <label>Receipt / Invoice</label>
+    <input type="file" name="receipt" accept=".png,.jpg,.jpeg,.webp,.pdf">
+    {% if expense and expense.receipt_filename %}
+      <p class="text-xs text-[color:var(--slate)] mt-2">Current: {{ expense.receipt_filename }} — uploading a new file will replace it.</p>
+    {% endif %}
+  </div>
+
+  <div class="flex gap-3 pt-2">
+    <button type="submit" name="action" value="draft" class="btn btn-outline">Save as Draft</button>
+    <button type="submit" name="action" value="submit" class="btn btn-gold">Submit for Approval</button>
+  </div>
+</form>
+
+{% endblock %}

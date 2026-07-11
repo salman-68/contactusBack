@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Ledger{% endblock %} · Expense Management</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script>
+  if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+</script>
+</head>
+<body class="min-h-screen flex">
+
+{% if current_user.is_authenticated %}
+<aside class="sidebar fixed md:sticky top-0 h-screen flex flex-col justify-between py-6 px-4 -translate-x-full md:translate-x-0 transition-transform z-40" id="sidebar">
+  <div>
+    <div class="flex items-center gap-2 px-2 mb-8">
+      <div class="w-8 h-8 rounded-full bg-[color:var(--gold)] flex items-center justify-center font-display font-bold text-[color:var(--ink)]">L</div>
+      <div>
+        <div class="font-display text-lg leading-none text-white">Ledger</div>
+        <div class="text-[10px] tracking-widest uppercase text-[#8B95AC]">Expense Mgmt</div>
+      </div>
+    </div>
+
+    <nav class="space-y-1">
+      {% if current_user.role == 'employee' %}
+        <a href="{{ url_for('employee.dashboard') }}" class="nav-link {{ 'active' if request.endpoint=='employee.dashboard' }}">📊 Dashboard</a>
+        <a href="{{ url_for('employee.new_expense') }}" class="nav-link {{ 'active' if request.endpoint=='employee.new_expense' }}">➕ New Expense</a>
+        <a href="{{ url_for('employee.list_expenses') }}" class="nav-link {{ 'active' if request.endpoint in ['employee.list_expenses','employee.view_expense','employee.edit_expense'] }}">🧾 My Expenses</a>
+      {% elif current_user.role == 'manager' %}
+        <a href="{{ url_for('manager.dashboard') }}" class="nav-link {{ 'active' if request.endpoint=='manager.dashboard' }}">📊 Dashboard</a>
+        <a href="{{ url_for('manager.review_queue') }}" class="nav-link {{ 'active' if request.endpoint in ['manager.review_queue','manager.view_expense'] }}">✅ Review Queue</a>
+        <a href="{{ url_for('manager.team') }}" class="nav-link {{ 'active' if request.endpoint=='manager.team' }}">👥 Team</a>
+      {% elif current_user.role == 'finance' %}
+        <a href="{{ url_for('finance.dashboard') }}" class="nav-link {{ 'active' if request.endpoint=='finance.dashboard' }}">📊 Dashboard</a>
+        <a href="{{ url_for('finance.payment_queue') }}" class="nav-link {{ 'active' if request.endpoint=='finance.payment_queue' }}">💳 Process Payments</a>
+        <a href="{{ url_for('finance.payment_history') }}" class="nav-link {{ 'active' if request.endpoint=='finance.payment_history' }}">📜 Payment History</a>
+        <a href="{{ url_for('finance.reports') }}" class="nav-link {{ 'active' if request.endpoint=='finance.reports' }}">📈 Reports</a>
+      {% endif %}
+    </nav>
+  </div>
+
+  <div class="px-2 space-y-3">
+    <button onclick="toggleTheme()" class="nav-link w-full text-left" id="theme-toggle">🌓 Toggle theme</button>
+    <div class="border-t border-white/10 pt-3 flex items-center gap-2">
+      <div class="w-8 h-8 rounded-full bg-[color:var(--gold-soft)] text-[#8A6A20] flex items-center justify-center text-xs font-bold">{{ current_user.initials }}</div>
+      <div class="flex-1 min-w-0">
+        <div class="text-sm text-white truncate">{{ current_user.name }}</div>
+        <div class="text-[10px] uppercase tracking-wide text-[#8B95AC]">{{ current_user.role }}</div>
+      </div>
+      <a href="{{ url_for('auth.logout') }}" title="Sign out" class="text-[#8B95AC] hover:text-white">⏻</a>
+    </div>
+  </div>
+</aside>
+{% endif %}
+
+<div class="flex-1 min-w-0">
+  {% if current_user.is_authenticated %}
+  <header class="sticky top-0 z-30 flex items-center gap-4 px-6 py-4 border-b" style="background:var(--paper);border-color:var(--line);">
+    <button class="md:hidden" onclick="document.getElementById('sidebar').classList.toggle('-translate-x-full')">☰</button>
+    <div class="relative flex-1 max-w-md">
+      <input type="text" placeholder="Search…" class="!pl-9" onkeydown="if(event.key==='Enter'){window.location=this.dataset.action+encodeURIComponent(this.value)}"
+        data-action="{{ url_for('employee.list_expenses') if current_user.role=='employee' else (url_for('finance.payment_queue') if current_user.role=='finance' else url_for('manager.review_queue')) }}?q=">
+      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[color:var(--slate-light)] text-sm">⌕</span>
+    </div>
+    <div class="text-lg" title="Notifications">🔔</div>
+    <div class="hidden sm:block text-sm text-[color:var(--slate)]">{{ now_label|default('') }}</div>
+  </header>
+  {% endif %}
+
+  <main class="p-6 max-w-7xl mx-auto fade-in">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="space-y-2 mb-5">
+        {% for category, message in messages %}
+          <div class="px-4 py-3 rounded-lg text-sm border
+            {{ 'bg-[color:var(--sage-soft)] text-[color:var(--sage)] border-transparent' if category=='success' }}
+            {{ 'bg-[color:var(--rust-soft)] text-[color:var(--rust)] border-transparent' if category=='error' }}
+            {{ 'bg-[color:var(--sky-soft)] text-[color:var(--sky)] border-transparent' if category=='info' }}">
+            {{ message }}
+          </div>
+        {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<script>
+function toggleTheme() {
+  document.documentElement.classList.toggle('dark');
+  localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

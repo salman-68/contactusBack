@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import kpi, seal %}
+{% block title %}Manager Dashboard{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <p class="eyebrow mb-1">Welcome back</p>
+    <h1 class="font-display text-2xl">{{ current_user.name.split(' ')[0] }}'s Team Overview</h1>
+  </div>
+  <a href="{{ url_for('manager.review_queue') }}" class="btn btn-gold">Review Queue</a>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+  {{ kpi("Pending Approval", stats.pending) }}
+  {{ kpi("Approved Today", stats.approved_today) }}
+  {{ kpi("Rejected", stats.rejected) }}
+  {{ kpi("Total Team Expenses", stats.team_total, money=true) }}
+  {{ kpi("This Month", stats.month_total, money=true) }}
+</div>
+
+<div class="grid md:grid-cols-3 gap-4 mb-8">
+  <a href="{{ url_for('manager.review_queue') }}" class="card p-5 hover:shadow-sm transition">
+    <div class="text-2xl mb-2">✅</div>
+    <p class="font-semibold text-sm">Review Expenses</p>
+    <p class="text-xs text-[color:var(--slate)] mt-1">Approve or reject pending submissions.</p>
+  </a>
+  <a href="{{ url_for('manager.team') }}" class="card p-5 hover:shadow-sm transition">
+    <div class="text-2xl mb-2">👥</div>
+    <p class="font-semibold text-sm">View Employee Details</p>
+    <p class="text-xs text-[color:var(--slate)] mt-1">See spend history by team member.</p>
+  </a>
+  <div class="card p-5">
+    <div class="text-2xl mb-2">📈</div>
+    <p class="font-semibold text-sm">Spend by Category</p>
+    <canvas id="catChart" height="90" class="mt-2"></canvas>
+  </div>
+</div>
+
+<div class="card">
+  <div class="px-5 py-4 border-b flex items-center justify-between" style="border-color:var(--line);">
+    <p class="font-semibold text-sm">Awaiting Your Approval</p>
+    <a href="{{ url_for('manager.review_queue') }}" class="text-xs font-medium" style="color:var(--gold);">View all →</a>
+  </div>
+  {% if pending_queue %}
+  <table class="ledger">
+    <thead><tr><th>ID</th><th>Employee</th><th>Category</th><th>Amount</th><th>Date</th><th></th></tr></thead>
+    <tbody>
+      {% for e in pending_queue %}
+      <tr>
+        <td class="font-mono text-xs">#{{ e.id }}</td>
+        <td>{{ e.employee.name }}</td>
+        <td>{{ e.category }}</td>
+        <td class="font-mono">${{ e.amount|money }}</td>
+        <td>{{ e.expense_date|dateformat }}</td>
+        <td class="text-right"><a href="{{ url_for('manager.view_expense', expense_id=e.id) }}" class="btn btn-primary btn-sm">Review</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="p-8 text-center text-sm text-[color:var(--slate)]">Nothing pending review right now.</p>
+  {% endif %}
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('catChart'), {
+  type: 'doughnut',
+  data: {
+    labels: {{ chart_labels|tojson }},
+    datasets: [{ data: {{ chart_values|tojson }}, backgroundColor: ['#C89B3C','#4C7A64','#4A6FA5','#B65C42','#12213A','#9AA1B2','#8A6A20','#1C2E4A'] }]
+  },
+  options: { plugins: { legend: { display: false } }, cutout: '65%' }
+});
+</script>
+{% endblock %}

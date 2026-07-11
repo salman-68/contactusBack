@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-6">
+  <h1 class="font-display text-2xl">Reports</h1>
+  <div class="flex gap-2">
+    <a href="{{ url_for('finance.export_pdf') }}" class="btn btn-outline btn-sm">Export PDF</a>
+    <a href="{{ url_for('finance.export_excel') }}" class="btn btn-outline btn-sm">Export Excel</a>
+  </div>
+</div>
+
+<div class="grid md:grid-cols-2 gap-4 mb-6">
+  <div class="card p-5">
+    <p class="font-semibold text-sm mb-3">Spend by Category (Approved &amp; Paid)</p>
+    <canvas id="catChart" height="110"></canvas>
+  </div>
+  <div class="card p-5">
+    <p class="font-semibold text-sm mb-3">Spend by Department</p>
+    <canvas id="deptChart" height="110"></canvas>
+  </div>
+</div>
+
+<div class="card p-5">
+  <p class="font-semibold text-sm mb-3">Expenses by Status</p>
+  <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+    {% for s in ['draft','submitted','approved','rejected','paid'] %}
+    <div class="text-center">
+      <p class="kpi-figure">{{ by_status.get(s, 0) }}</p>
+      <p class="eyebrow mt-1">{{ s }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('catChart'), {
+  type: 'bar',
+  data: { labels: {{ cat_labels|tojson }}, datasets: [{ data: {{ cat_values|tojson }}, backgroundColor: '#4C7A64', borderRadius: 4 }] },
+  options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+});
+new Chart(document.getElementById('deptChart'), {
+  type: 'doughnut',
+  data: { labels: {{ dept_labels|tojson }}, datasets: [{ data: {{ dept_values|tojson }}, backgroundColor: ['#C89B3C','#4A6FA5','#B65C42','#12213A','#9AA1B2'] }] },
+  options: { cutout: '60%' }
+});
+</script>
+{% endblock %}

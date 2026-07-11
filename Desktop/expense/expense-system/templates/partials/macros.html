@@ -1,0 +1,42 @@
+{% macro kpi(label, value, hint='', money=false) %}
+<div class="card p-5">
+  <p class="eyebrow mb-2">{{ label }}</p>
+  <p class="kpi-figure">{{ ('$' + value|money) if money else value }}</p>
+  {% if hint %}<p class="text-xs text-[color:var(--slate)] mt-1">{{ hint }}</p>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro seal(status, label) %}
+<span class="seal seal-{{ status }}">{{ label }}</span>
+{% endmacro %}
+
+{% macro trail(status) %}
+{% set steps = [('draft','Draft'), ('submitted','Submitted'), ('approved','Approved'), ('paid','Paid')] %}
+{% set order = {'draft':0,'submitted':1,'approved':2,'paid':3,'rejected':1} %}
+<div class="trail">
+  {% for key, lab in steps %}
+    {% set cls = 'rejected' if (status=='rejected' and key=='submitted') else ('done' if order[status] > loop.index0 or (status=='paid' and key!='paid') else ('current' if order[status] == loop.index0 else '')) %}
+    <div class="trail-step {{ cls }}">
+      <div class="trail-line"></div>
+      <div class="trail-dot">{% if cls=='done' %}✓{% elif cls=='rejected' %}✕{% else %}{{ loop.index }}{% endif %}</div>
+      <div class="trail-label">{{ lab if not (status=='rejected' and key=='submitted') else 'Rejected' }}</div>
+    </div>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro paginate_nav(pag, endpoint, extra_args={}) %}
+{% if pag.pages > 1 %}
+<div class="flex items-center justify-between mt-5 text-sm">
+  <span class="text-[color:var(--slate)]">Page {{ pag.page }} of {{ pag.pages }} · {{ pag.total }} total</span>
+  <div class="flex gap-2">
+    {% if pag.has_prev %}
+      <a href="{{ url_for(endpoint, page=pag.prev_num, **extra_args) }}" class="btn btn-outline btn-sm">← Prev</a>
+    {% endif %}
+    {% if pag.has_next %}
+      <a href="{{ url_for(endpoint, page=pag.next_num, **extra_args) }}" class="btn btn-outline btn-sm">Next →</a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endmacro %}

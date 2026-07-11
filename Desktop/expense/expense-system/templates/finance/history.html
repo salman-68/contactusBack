@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import seal, paginate_nav %}
+{% block title %}Payment History{% endblock %}
+{% block content %}
+
+<h1 class="font-display text-2xl mb-6">Payment History</h1>
+
+<div class="card overflow-x-auto">
+  {% if expenses %}
+  <table class="ledger">
+    <thead><tr><th>ID</th><th>Employee</th><th>Category</th><th>Amount</th><th>Paid On</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for e in expenses %}
+      <tr>
+        <td class="font-mono text-xs">#{{ e.id }}</td>
+        <td>{{ e.employee.name }}</td>
+        <td>{{ e.category }}</td>
+        <td class="font-mono">{{ e.currency }} {{ e.amount|money }}</td>
+        <td>{{ e.paid_at|dateformat }}</td>
+        <td>{{ seal(e.status, e.status_label) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {{ paginate_nav(pagination, 'finance.payment_history') }}
+  {% else %}
+  <p class="p-10 text-center text-sm text-[color:var(--slate)]">No payments recorded yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

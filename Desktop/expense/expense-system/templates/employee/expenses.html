@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import seal, paginate_nav %}
+{% block title %}My Expenses{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-6">
+  <h1 class="font-display text-2xl">My Expenses</h1>
+  <a href="{{ url_for('employee.new_expense') }}" class="btn btn-gold">+ New Expense</a>
+</div>
+
+<form method="GET" class="card p-4 mb-5 grid grid-cols-2 md:grid-cols-4 gap-3 items-end">
+  <div>
+    <label>Search</label>
+    <input type="text" name="q" value="{{ search }}" placeholder="Description…">
+  </div>
+  <div>
+    <label>Status</label>
+    <select name="status">
+      <option value="">All</option>
+      {% for s in ['draft','submitted','approved','rejected','paid'] %}
+        <option value="{{ s }}" {{ 'selected' if status==s }}>{{ s|capitalize }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label>Category</label>
+    <select name="category">
+      <option value="">All</option>
+      {% for c in categories %}
+        <option value="{{ c }}" {{ 'selected' if category==c }}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="btn btn-outline">Apply Filters</button>
+</form>
+
+<div class="card overflow-x-auto">
+  {% if expenses %}
+  <table class="ledger">
+    <thead><tr><th>ID</th><th>Category</th><th>Amount</th><th>Date</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for e in expenses %}
+      <tr>
+        <td class="font-mono text-xs">#{{ e.id }}</td>
+        <td>{{ e.category }}</td>
+        <td class="font-mono">${{ e.amount|money }}</td>
+        <td>{{ e.expense_date|dateformat }}</td>
+        <td>{{ seal(e.status, e.status_label) }}</td>
+        <td class="text-right space-x-2 whitespace-nowrap">
+          {% if e.status == 'draft' %}
+            <a href="{{ url_for('employee.edit_expense', expense_id=e.id) }}" class="btn btn-outline btn-sm">Edit</a>
+          {% endif %}
+          <a href="{{ url_for('employee.view_expense', expense_id=e.id) }}" class="btn btn-primary btn-sm">View</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {{ paginate_nav(pagination, 'employee.list_expenses', {'status':status,'category':category,'q':search}) }}
+  {% else %}
+  <p class="p-10 text-center text-sm text-[color:var(--slate)]">No expenses match your filters.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import kpi, seal %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <p class="eyebrow mb-1">Welcome back</p>
+    <h1 class="font-display text-2xl">{{ current_user.name.split(' ')[0] }}'s Expense Ledger</h1>
+  </div>
+  <a href="{{ url_for('employee.new_expense') }}" class="btn btn-gold">+ New Expense</a>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+  {{ kpi("Total Submitted", stats.total) }}
+  {{ kpi("Pending", stats.pending) }}
+  {{ kpi("Approved", stats.approved) }}
+  {{ kpi("Rejected", stats.rejected) }}
+  {{ kpi("Paid", stats.paid) }}
+</div>
+
+<div class="grid md:grid-cols-3 gap-4 mb-8">
+  <a href="{{ url_for('employee.new_expense') }}" class="card p-5 hover:shadow-sm transition">
+    <div class="text-2xl mb-2">➕</div>
+    <p class="font-semibold text-sm">Create New Expense</p>
+    <p class="text-xs text-[color:var(--slate)] mt-1">Log a new spend and attach a receipt.</p>
+  </a>
+  <a href="{{ url_for('employee.list_expenses') }}" class="card p-5 hover:shadow-sm transition">
+    <div class="text-2xl mb-2">🧾</div>
+    <p class="font-semibold text-sm">View My Expenses</p>
+    <p class="text-xs text-[color:var(--slate)] mt-1">Browse, search, and filter your history.</p>
+  </a>
+  <a href="{{ url_for('employee.list_expenses') }}?status=submitted" class="card p-5 hover:shadow-sm transition">
+    <div class="text-2xl mb-2">🔍</div>
+    <p class="font-semibold text-sm">Track Expense Status</p>
+    <p class="text-xs text-[color:var(--slate)] mt-1">See what's still awaiting approval.</p>
+  </a>
+</div>
+
+<div class="card">
+  <div class="px-5 py-4 border-b flex items-center justify-between" style="border-color:var(--line);">
+    <p class="font-semibold text-sm">Recent Activity</p>
+    <a href="{{ url_for('employee.list_expenses') }}" class="text-xs font-medium" style="color:var(--gold);">View all →</a>
+  </div>
+  {% if recent %}
+  <table class="ledger">
+    <thead><tr><th>ID</th><th>Category</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for e in recent %}
+      <tr class="cursor-pointer" onclick="window.location='{{ url_for('employee.view_expense', expense_id=e.id) }}'">
+        <td class="font-mono text-xs">#{{ e.id }}</td>
+        <td>{{ e.category }}</td>
+        <td class="font-mono">${{ e.amount|money }}</td>
+        <td>{{ e.expense_date|dateformat }}</td>
+        <td>{{ seal(e.status, e.status_label) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="p-8 text-center text-sm text-[color:var(--slate)]">No expenses yet. Create your first one to get started.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

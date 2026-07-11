@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import seal, trail %}
+{% block title %}Expense #{{ expense.id }}{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <p class="eyebrow mb-1">Expense #{{ expense.id }}</p>
+    <h1 class="font-display text-2xl">{{ expense.category }}</h1>
+  </div>
+  {{ seal(expense.status, expense.status_label) }}
+</div>
+
+{% if expense.status != 'rejected' %}
+<div class="card p-6 mb-6">{{ trail(expense.status) }}</div>
+{% endif %}
+
+<div class="grid md:grid-cols-3 gap-6">
+  <div class="md:col-span-2 card p-6 space-y-4">
+    <div class="grid grid-cols-2 gap-4 text-sm">
+      <div><p class="eyebrow mb-1">Amount</p><p class="font-mono text-lg">{{ expense.currency }} {{ expense.amount|money }}</p></div>
+      <div><p class="eyebrow mb-1">Date</p><p>{{ expense.expense_date|dateformat }}</p></div>
+    </div>
+    <div>
+      <p class="eyebrow mb-1">Description</p>
+      <p class="text-sm">{{ expense.description or '—' }}</p>
+    </div>
+    {% if expense.receipt_filename %}
+    <div>
+      <p class="eyebrow mb-1">Receipt</p>
+      <a href="{{ url_for('static', filename='uploads/' + expense.receipt_filename) }}" target="_blank" class="text-sm font-medium" style="color:var(--gold);">📎 {{ expense.receipt_filename }}</a>
+    </div>
+    {% endif %}
+    {% if expense.manager_comment %}
+    <div class="p-4 rounded-lg" style="background:{{ 'var(--rust-soft)' if expense.status=='rejected' else 'var(--gold-soft)' }};">
+      <p class="eyebrow mb-1">Manager Comment</p>
+      <p class="text-sm">{{ expense.manager_comment }}</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card p-6 space-y-3 text-sm h-fit">
+    <p class="eyebrow mb-1">Timeline</p>
+    <p>Created: {{ expense.created_at|dateformat('%b %d, %Y %H:%M') }}</p>
+    {% if expense.submitted_at %}<p>Submitted: {{ expense.submitted_at|dateformat('%b %d, %Y %H:%M') }}</p>{% endif %}
+    {% if expense.reviewed_at %}<p>Reviewed: {{ expense.reviewed_at|dateformat('%b %d, %Y %H:%M') }}</p>{% endif %}
+    {% if expense.paid_at %}<p>Paid: {{ expense.paid_at|dateformat('%b %d, %Y %H:%M') }}</p>{% endif %}
+
+    {% if expense.status == 'draft' %}
+      <a href="{{ url_for('employee.edit_expense', expense_id=expense.id) }}" class="btn btn-outline w-full mt-3">Edit Draft</a>
+      <form method="POST" action="{{ url_for('employee.submit_expense', expense_id=expense.id) }}">
+        <button type="submit" class="btn btn-gold w-full">Submit for Approval</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

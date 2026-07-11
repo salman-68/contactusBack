@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import seal, paginate_nav %}
+{% block title %}Process Payments{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-6">
+  <h1 class="font-display text-2xl">Process Payments</h1>
+  <div class="flex gap-2">
+    <a href="{{ url_for('finance.export_pdf') }}" class="btn btn-outline btn-sm">Export PDF</a>
+    <a href="{{ url_for('finance.export_excel') }}" class="btn btn-outline btn-sm">Export Excel</a>
+  </div>
+</div>
+
+<form method="GET" class="card p-4 mb-5 grid grid-cols-2 md:grid-cols-4 gap-3 items-end">
+  <div>
+    <label>Search</label>
+    <input type="text" name="q" value="{{ search }}" placeholder="Description…">
+  </div>
+  <div>
+    <label>Employee</label>
+    <select name="employee_id">
+      <option value="">All</option>
+      {% for emp in employees %}
+        <option value="{{ emp.id }}" {{ 'selected' if employee_id==emp.id }}>{{ emp.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label>Category</label>
+    <select name="category">
+      <option value="">All</option>
+      {% for c in categories %}
+        <option value="{{ c }}" {{ 'selected' if category==c }}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="btn btn-outline">Apply Filters</button>
+</form>
+
+<div class="card overflow-x-auto">
+  {% if expenses %}
+  <table class="ledger">
+    <thead><tr><th>ID</th><th>Employee</th><th>Category</th><th>Amount</th><th>Approved</th><th></th></tr></thead>
+    <tbody>
+      {% for e in expenses %}
+      <tr>
+        <td class="font-mono text-xs">#{{ e.id }}</td>
+        <td>{{ e.employee.name }}</td>
+        <td>{{ e.category }}</td>
+        <td class="font-mono">{{ e.currency }} {{ e.amount|money }}</td>
+        <td>{{ e.reviewed_at|dateformat }}</td>
+        <td class="text-right">
+          <form method="POST" action="{{ url_for('finance.mark_paid', expense_id=e.id) }}" class="inline">
+            <button type="submit" class="btn btn-gold btn-sm">Mark Paid</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {{ paginate_nav(pagination, 'finance.payment_queue', {'employee_id':employee_id,'category':category,'q':search}) }}
+  {% else %}
+  <p class="p-10 text-center text-sm text-[color:var(--slate)]">Nothing awaiting payment.</p>
+  {% endif %}
+</div>
+{% endblock %}

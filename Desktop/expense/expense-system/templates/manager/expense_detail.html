@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import seal, trail %}
+{% block title %}Review Expense #{{ expense.id }}{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <p class="eyebrow mb-1">Expense #{{ expense.id }} · {{ expense.employee.name }}</p>
+    <h1 class="font-display text-2xl">{{ expense.category }}</h1>
+  </div>
+  {{ seal(expense.status, expense.status_label) }}
+</div>
+
+{% if expense.status != 'rejected' %}
+<div class="card p-6 mb-6">{{ trail(expense.status) }}</div>
+{% endif %}
+
+<div class="grid md:grid-cols-3 gap-6">
+  <div class="md:col-span-2 card p-6 space-y-4">
+    <div class="grid grid-cols-2 gap-4 text-sm">
+      <div><p class="eyebrow mb-1">Amount</p><p class="font-mono text-lg">{{ expense.currency }} {{ expense.amount|money }}</p></div>
+      <div><p class="eyebrow mb-1">Date</p><p>{{ expense.expense_date|dateformat }}</p></div>
+      <div><p class="eyebrow mb-1">Department</p><p>{{ expense.employee.department }}</p></div>
+      <div><p class="eyebrow mb-1">Submitted</p><p>{{ expense.submitted_at|dateformat }}</p></div>
+    </div>
+    <div>
+      <p class="eyebrow mb-1">Description</p>
+      <p class="text-sm">{{ expense.description or '—' }}</p>
+    </div>
+    {% if expense.receipt_filename %}
+    <div>
+      <p class="eyebrow mb-1">Receipt</p>
+      <a href="{{ url_for('static', filename='uploads/' + expense.receipt_filename) }}" target="_blank" class="text-sm font-medium" style="color:var(--gold);">📎 {{ expense.receipt_filename }}</a>
+    </div>
+    {% else %}
+    <p class="text-xs text-[color:var(--slate)]">No receipt attached.</p>
+    {% endif %}
+  </div>
+
+  <div class="card p-6 space-y-4 text-sm h-fit">
+    {% if expense.status == 'submitted' %}
+    <form method="POST" action="{{ url_for('manager.approve_expense', expense_id=expense.id) }}" class="space-y-2">
+      <label>Comment (optional)</label>
+      <textarea name="comment" rows="2" placeholder="Looks good…"></textarea>
+      <button type="submit" class="btn btn-gold w-full">Approve Expense</button>
+    </form>
+    <form method="POST" action="{{ url_for('manager.reject_expense', expense_id=expense.id) }}" class="space-y-2">
+      <label>Rejection reason (required)</label>
+      <textarea name="comment" rows="2" required placeholder="Explain what's missing…"></textarea>
+      <button type="submit" class="btn btn-danger w-full">Reject Expense</button>
+    </form>
+    {% else %}
+      <p class="eyebrow mb-1">Manager Comment</p>
+      <p>{{ expense.manager_comment or '—' }}</p>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
